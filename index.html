@@ -98,7 +98,7 @@ function addUserAppArea(){
  let grid=document.querySelector('#phone .grid');if(!grid)return;
  let area=document.getElementById('userApps');
  if(!area){area=document.createElement('div');area.id='userApps';grid.insertAdjacentElement('afterend',area)}
- area.innerHTML=ipas.map((a,i)=>'<button class="app" onclick="launchImportedApp('+i+')"><span class="sim-icon">📱</span><span>'+safeText(a.name||'Imported App')+'</span></button>').join('');
+ area.innerHTML=ipas.map((a,i)=>'<button class="app" onclick="launchImportedApp('+i+')"><span class="sim-icon">📱</span><span>'+safeText(a.name||'Imported App')+'</span></button>').join('')+(tweakState.newterm?'<button class="app" onclick="openApp(\'NewTerm 2\')"><span class="sim-icon">⌨️</span><span>NewTerm 2</span></button>':'')+(tweakState.filza?'<button class="app" onclick="openApp(\'Filza\')"><span class="sim-icon">📁</span><span>Filza</span></button>':'');
 }
 function launchImportedApp(i){
  const a=ipas[i];if(!a)return;
@@ -139,11 +139,13 @@ openApp=function(n){
   $('#view').classList.add('open');return;
  }
  if(n==='Control Centre'){showControlCentre();return}
+ if(n==='NewTerm 2'&&tweakState.newterm){$('#title').textContent=n;$('#tabs').style.display='none';$('#content').innerHTML='<div class="hero"><h2>NewTerm 2</h2><p>Terminal · simulated shell</p></div><div style="background:#101820;color:#9fe7b0;padding:18px;border-radius:14px;font:13px monospace;min-height:220px">iPhone:~ mobile$ help<br><br>Available demo commands:<br>help&nbsp; — show commands<br>whoami — show simulated user<br>uname — show simulator version<br>clear — clear terminal<br><br><input id="termInput" placeholder="Type a demo command" style="width:100%;padding:9px;background:#253442;color:white;border:0;border-radius:6px" onkeydown="if(event.key===\'Enter\'){let v=this.value;this.parentElement.insertAdjacentHTML(\'beforeend\',\'<br>iPhone:~ mobile$ \'+safeText(v)+\'<br>\'+(v===\'whoami\'?\'mobile\':v===\'uname\'?\'iOS 17 simulator\':v===\'help\'?\'help, whoami, uname, clear\':\'Command not found in demo shell\'));this.value=\'\'}"></div>';$('#view').classList.add('open');return}
+ if(n==='Filza'&&tweakState.filza){$('#title').textContent='Filza';$('#tabs').style.display='none';$('#content').innerHTML='<div class="hero"><h2>Filza</h2><p>File browser · simulated folders</p></div>'+['/','Applications','Library','Documents','Media','System','var/mobile'].map(x=>'<div class="row"><b>📁 '+x+'</b><span>›</span></div>').join('')+'<p class="note">This is a safe sample file browser; it does not access your Ubuntu or iPhone filesystem.</p>';$('#view').classList.add('open');return}
  oldOpenApp(n);
 };
 function showControlCentre(){
  $('#title').textContent='Control Centre';$('#tabs').style.display='none';
- $('#content').innerHTML='<div class="hero"><h2>Control Centre</h2><p>Quick controls · Simulator</p></div>'+['Airplane Mode','Wi-Fi','Bluetooth','Low Power Mode','Dark Appearance'].map(x=>'<div class="row"><b>'+x+'</b><span>●</span></div>').join('')+'<p class="note">Quick controls are visual simulation controls.</p>';
+ $('#content').innerHTML='<div class="hero"><h2>Control Centre</h2><p>Quick controls · Simulator</p></div>'+(tweakState.ccsupport?['Airplane Mode','Wi-Fi','Bluetooth','Low Power Mode','Dark Appearance','Respring (simulated)']:['Airplane Mode','Wi-Fi','Bluetooth','Low Power Mode','Dark Appearance']).map(x=>'<div class="row"><b>'+x+'</b><span>●</span></div>').join('')+'<p class="note">Quick controls are visual simulation controls.</p>';
  $('#view').classList.add('open');
 }
 const originalImportIpas=importIpas;
