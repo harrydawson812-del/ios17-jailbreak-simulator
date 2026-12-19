@@ -1,24 +1,30 @@
 # iOS 17 Jailbreak Simulator
 
-An iOS 17-inspired browser simulator with a Sileo-style package manager interface and a TrollStore-style IPA file picker.
+A browser-based iOS 17-style jailbreak simulator designed to run on Ubuntu/Linux laptops and modern desktop or mobile browsers. No Mac, Xcode, or local build tools are required.
+
+## Run the simulator
+
+Open [index.html](index.html) in a modern browser, or enable GitHub Pages:
+
+1. Open **Settings → Pages** in this repository.
+2. Choose **Deploy from a branch**.
+3. Select **main** and **/(root)**, then save.
+4. Open the Pages URL shown by GitHub.
 
 ## Features
-- iOS-style home screen
-- Sileo-inspired Featured, Sources, Search, Installed and Queue tabs
-- Sample package detail pages and simulated install queue
-- TrollStore-inspired `.ipa` file picker that lists selected files for the current browser session
 
-## Important limitations
-This is an independent visual simulator, not the official Sileo, Cydia or TrollStore software. Package entries are sample data and do not connect to repositories. The IPA picker only selects and lists files; it cannot sign, install, persistently sideload, or launch iOS apps. Real installation requires the genuine TrollStore app on a supported device.
+- iPhone-style home screen, status bar, live clock, widgets, app icons, and dock.
+- Cileo-inspired package manager with featured packages, search, sources, installed list, and change queue.
+- Cydia-style package catalogue preview.
+- TrollStore-inspired IPA import workflow.
+- IPA archive inspection: reads `Payload/*.app/Info.plist` and displays app name, bundle identifier, and version when available.
+- Imported IPA metadata persists in browser local storage.
+- Responsive layout for laptop and mobile screens.
 
-## Run locally on Ubuntu
-Open `index.html` in Firefox or Chromium, or run:
+## Important
 
-```bash
-python3 -m http.server 8000
-```
+This is a **browser UI simulator**, not a real iOS virtual machine or jailbreak. It does not exploit devices, sign IPA files, install apps on an iPhone, or execute iOS binaries. Package actions and repositories are simulated. IPA files are not uploaded to GitHub; only extracted metadata is stored in the current browser. JSZip is loaded from jsDelivr for IPA archive inspection, so that feature requires an internet connection.
 
-Then visit `http://localhost:8000`.
+## Project files
 
-## Publish with GitHub Pages
-In the repository, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save. Once published, open the Pages URL in iPhone Safari and choose **Share → Add to Home Screen**.
+- `index.html` — simulator interface and client-side logic.
