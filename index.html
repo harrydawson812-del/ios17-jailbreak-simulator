@@ -56,4 +56,102 @@ async function importIpas(files){
  }
  saveIpas();troll();
 }
-</script></body></html>
+</script>
+<style>
+/* Interactive simulator layer */
+#userApps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 8px;margin:22px 0 8px}
+#userApps:empty{display:none}
+.sim-icon{width:61px;height:61px;border-radius:16px;background:linear-gradient(145deg,#fff,#c9d8f5);color:#284b83;display:grid;place-items:center;font-size:27px;box-shadow:0 5px 13px #0003}
+body.tweak-rounded .icon,body.tweak-rounded .sim-icon{border-radius:24px}
+body.tweak-dark #view{background:#171923;color:#f4f5f8}
+body.tweak-dark .bar,body.tweak-dark .tabs,body.tweak-dark .row{background:#262a36;color:#f4f5f8;border-color:#3b4050}
+body.tweak-dark .row small,body.tweak-dark .note{color:#b8bdca}
+body.tweak-large .grid{gap:30px 8px}
+body.tweak-large .icon,body.tweak-large .sim-icon{width:68px;height:68px}
+body.tweak-vivid .icon{filter:saturate(1.6)}
+.sim-screen{min-height:55vh;background:linear-gradient(145deg,#eef4ff,#fff);border-radius:18px;padding:18px;color:#1c2940}
+body.tweak-dark .sim-screen{background:#202635;color:#f4f5f8}
+.sim-screen h2{margin-top:4px}
+.sim-action{display:block;width:100%;padding:13px;margin:10px 0;border:0;border-radius:12px;background:#0879df;color:white;font-weight:700}
+</style>
+<script>
+/* Interactive browser-only app and tweak simulator */
+const TWEAKS=[
+ {id:'snowboard',name:'SnowBoard',desc:'Apply icon shapes and home screen themes',dev:'SparkDev',effect:'rounded'},
+ {id:'cylinder',name:'Cylinder Reborn',desc:'Enable animated page-transition styling',dev:'Havoc',effect:'vivid'},
+ {id:'ccsupport',name:'CCSupport',desc:'Adds a simulated Control Centre shortcut panel',dev:'opa334',effect:'control'},
+ {id:'newterm',name:'NewTerm 2',desc:'Open a simulated terminal app',dev:'Chariz',effect:'terminal'},
+ {id:'filza',name:'Filza File Manager',desc:'Browse a simulated file list',dev:'TIGI Software',effect:'files'},
+ {id:'afont',name:'A-Font',desc:'Change the simulator display typography',dev:'Packix Archive',effect:'large'},
+ {id:'darkmode',name:'Noctis',desc:'Use a dark appearance in app windows',dev:'Packix',effect:'dark'}
+];
+let tweakState=JSON.parse(localStorage.getItem('ios17sim-tweaks')||'{}');
+function saveTweaks(){localStorage.setItem('ios17sim-tweaks',JSON.stringify(tweakState));applyTweaks()}
+function applyTweaks(){
+ document.body.classList.toggle('tweak-rounded',!!tweakState.snowboard);
+ document.body.classList.toggle('tweak-vivid',!!tweakState.cylinder);
+ document.body.classList.toggle('tweak-dark',!!tweakState.darkmode);
+ document.body.classList.toggle('tweak-large',!!tweakState.afont);
+}
+applyTweaks();
+function addUserAppArea(){
+ let grid=document.querySelector('#phone .grid');if(!grid)return;
+ let area=document.getElementById('userApps');
+ if(!area){area=document.createElement('div');area.id='userApps';grid.insertAdjacentElement('afterend',area)}
+ area.innerHTML=ipas.map((a,i)=>'<button class="app" onclick="launchImportedApp('+i+')"><span class="sim-icon">📱</span><span>'+safeText(a.name||'Imported App')+'</span></button>').join('');
+}
+function launchImportedApp(i){
+ const a=ipas[i];if(!a)return;
+ $('#title').textContent=a.name||'Imported App';$('#tabs').style.display='none';
+ $('#content').innerHTML='<div class="sim-screen"><div style="font-size:42px">📱</div><h2>'+safeText(a.name||'Imported App')+'</h2><p>This is a launchable simulator workspace for your imported IPA.</p><div class="row"><div><b>Bundle ID</b><small>'+safeText(a.bundle||'Not detected')+'</small></div></div><div class="row"><div><b>Version</b><small>'+safeText(a.version||'Unknown')+'</small></div></div><button class="sim-action" onclick="alert(\'This IPA has been imported, but its native iOS code cannot run in a browser. This is its simulator workspace.\')">Open app preview</button><button class="sim-action" onclick="openApp(\'Settings\')">Simulator settings</button><p class="note">The original IPA is not executed. This workspace lets you keep and launch an app entry in the simulator.</p></div>';
+ $('#view').classList.add('open');
+}
+function renderTweakStore(tab){
+ const installed=Object.keys(tweakState).filter(k=>tweakState[k]);
+ let items=tab==='Installed'?TWEAKS.filter(t=>tweakState[t.id]):TWEAKS;
+ $('#content').innerHTML='<div class="hero"><h2>'+(tab==='Installed'?'Installed Tweaks':'Tweak Store')+'</h2><p>Install and enable simulated jailbreak tweaks.</p><span class="pill">'+installed.length+' enabled</span></div>'+ (items.map(t=>'<div class="row"><div><b>'+t.name+'</b><small>'+t.desc+' · '+t.dev+'</small></div><button class="btn" onclick="toggleTweak(\''+t.id+'\')">'+(tweakState[t.id]?'Disable':'Install')+'</button></div>').join('')||'<p class="note">No tweaks installed yet. Browse Featured to install one.</p>')+'<p class="note">These tweaks change the simulator UI only. They do not modify iOS or another device.</p>';
+}
+function toggleTweak(id){tweakState[id]=!tweakState[id];saveTweaks();sileo('Installed')}
+const originalSileo=sileo;
+sileo=function(tab='Featured'){
+ originalSileo(tab);
+ if(tab==='Installed')renderTweakStore('Installed');
+ if(tab==='Featured'){
+  const hero=$('#content').querySelector('.hero');
+  if(hero)hero.insertAdjacentHTML('beforeend','<p style="margin-top:10px;font-size:12px">Active tweaks: '+Object.values(tweakState).filter(Boolean).length+'</p>');
+  $('#content').insertAdjacentHTML('beforeend','<button class="btn" onclick="sileo(\'Tweaks\')">Browse interactive tweaks</button>');
+ }
+ if(tab==='Tweaks')renderTweakStore('Tweaks');
+};
+function detail(n){
+ const p=pkgs.find(x=>x[0]===n)||TWEAKS.find(x=>x.name===n);
+ if(!p){return}
+ const t=TWEAKS.find(x=>x.name===n);
+ if(t){$('#title').textContent=t.name;$('#tabs').style.display='none';$('#content').innerHTML='<div class="hero"><h2>'+t.name+'</h2><p>'+t.desc+'</p><span class="pill">'+(tweakState[t.id]?'Enabled':'Not installed')+'</span></div><p class="note">Developer: '+t.dev+'</p><button class="btn" onclick="toggleTweak(\''+t.id+'\')">'+(tweakState[t.id]?'Disable tweak':'Install tweak')+'</button>';return}
+ $('#title').textContent=n;$('#tabs').style.display='none';
+ $('#content').innerHTML='<div class="hero"><h2>'+safeText(p[0])+'</h2><p>'+safeText(p[1])+'</p><span class="pill">Package preview</span></div><p class="note">Developer: '+safeText(p[2])+'</p><button class="btn" onclick="sileo(\'Tweaks\')">Browse interactive tweaks</button>';
+}
+const oldOpenApp=openApp;
+openApp=function(n){
+ if(n==='Settings'){
+  $('#title').textContent='Settings';$('#tabs').style.display='none';
+  $('#content').innerHTML='<div class="hero"><h2>Settings</h2><p>iOS 17 · Simulator device</p><span class="pill">Browser simulator</span></div><div class="row"><div><b>Installed tweaks</b><small>'+Object.values(tweakState).filter(Boolean).length+' enabled</small></div><button class="btn" onclick="openApp(\'Sileo\');sileo(\'Installed\')">Manage</button></div><div class="row"><div><b>Imported apps</b><small>'+ipas.length+' app entries</small></div><button class="btn" onclick="openApp(\'TrollStore\')">Manage</button></div><div class="row"><div><b>Appearance</b><small>'+(tweakState.darkmode?'Dark mode enabled':'Default appearance')+'</small></div></div><div class="row"><div><b>Control Centre</b><small>Simulated quick controls</small></div><button class="btn" onclick="showControlCentre()">Open</button></div><p class="note">Settings and tweak effects are saved in this browser.</p>';
+  $('#view').classList.add('open');return;
+ }
+ if(n==='Control Centre'){showControlCentre();return}
+ oldOpenApp(n);
+};
+function showControlCentre(){
+ $('#title').textContent='Control Centre';$('#tabs').style.display='none';
+ $('#content').innerHTML='<div class="hero"><h2>Control Centre</h2><p>Quick controls · Simulator</p></div>'+['Airplane Mode','Wi-Fi','Bluetooth','Low Power Mode','Dark Appearance'].map(x=>'<div class="row"><b>'+x+'</b><span>●</span></div>').join('')+'<p class="note">Quick controls are visual simulation controls.</p>';
+ $('#view').classList.add('open');
+}
+const originalImportIpas=importIpas;
+importIpas=async function(files){await originalImportIpas(files);ipas.forEach((a,i)=>{if(!a.id)a.id='app-'+i+'-'+String(a.bundle||a.name).replace(/[^a-z0-9]/gi,'').slice(0,18)});saveIpas();addUserAppArea();};
+const originalTroll=troll;
+troll=function(){originalTroll();addUserAppArea();};
+document.addEventListener('DOMContentLoaded',addUserAppArea);
+addUserAppArea();
+</script>
+
+</body></html>
